@@ -1,0 +1,10 @@
+transformers>=4.42.0
+datasets>=2.20.0
+evaluate>=0.4.2
+accelerate>=0.31.0
+torch>=2.3.0
+sentencepiece>=0.2.0
+rouge_score>=0.1.2
+numpy>=1.26.0
+pandas>=2.2.0
+streamlit>=1.38.0

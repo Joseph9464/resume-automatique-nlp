@@ -1,0 +1,29 @@
+# Environnements virtuels
+venv/
+env/
+.venv/
+
+# Modèles entraînés et checkpoints (volumineux, ne pas versionner)
+bart-cnn-summarizer/
+logs/
+tmp_eval_only/
+*.safetensors
+*.bin
+*.ckpt
+
+# Cache Hugging Face / datasets
+.cache/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Configuration locale d'outils (non liée au projet)
+.claude/
