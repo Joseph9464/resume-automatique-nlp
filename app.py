@@ -97,25 +97,27 @@ def main() -> None:
         "(fine-tuné sur CNN/DailyMail avec Hugging Face Transformers)."
     )
 
-    finetuned_available = os.path.isfile(os.path.join(config.OUTPUT_DIR, "config.json"))
+    finetuned_local_available = os.path.isfile(os.path.join(config.OUTPUT_DIR, "config.json"))
 
     with st.sidebar:
         st.header("⚙️ Configuration")
 
-        model_options = ["Modèle pré-entraîné (Hub)"]
-        if finetuned_available:
-            model_options.insert(0, "Modèle fine-tuné (local)")
-        else:
-            st.warning(
-                f"Aucun modèle fine-tuné trouvé dans `{config.OUTPUT_DIR}`. "
-                "Lance d'abord le notebook (`notebook.ipynb`) pour l'entraîner, "
-                "ou utilise le modèle pré-entraîné ci-dessous."
-            )
+        model_options = []
+        if config.FINETUNED_HUB_REPO_ID:
+            # Fonctionne aussi bien en local que sur un déploiement distant
+            # (Streamlit Cloud, etc.) puisqu'il est téléchargé depuis le Hub.
+            model_options.append("Modèle fine-tuné (Hugging Face Hub)")
+        if finetuned_local_available:
+            model_options.append("Modèle fine-tuné (local)")
+        model_options.append("Modèle pré-entraîné (non fine-tuné)")
 
         model_choice = st.radio("Modèle à utiliser", options=model_options)
-        model_dir = (
-            config.OUTPUT_DIR if model_choice.startswith("Modèle fine-tuné") else config.MODEL_NAME
-        )
+        if model_choice == "Modèle fine-tuné (Hugging Face Hub)":
+            model_dir = config.FINETUNED_HUB_REPO_ID
+        elif model_choice == "Modèle fine-tuné (local)":
+            model_dir = config.OUTPUT_DIR
+        else:
+            model_dir = config.MODEL_NAME
 
         st.divider()
         num_beams = st.slider("Nombre de beams (beam search)", 1, 8, config.NUM_BEAMS)
@@ -125,8 +127,8 @@ def main() -> None:
 
     try:
         model, tokenizer, device = load_model_and_tokenizer(model_dir)
-    except OSError:
-        st.error(f"Impossible de charger le modèle depuis `{model_dir}`.")
+    except Exception as exc:  # noqa: BLE001 - erreurs de chargement variées (réseau, disque, format)
+        st.error(f"Impossible de charger le modèle depuis `{model_dir}` : {exc}")
         st.stop()
 
     st.info(f"**Device** : `{device}` — **Modèle chargé** : `{model_dir}`")

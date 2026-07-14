@@ -66,5 +66,14 @@ class Config:
     LOGGING_DIR: str = "./logs"
     SEED: int = 42
 
+    # ------------------------------------------------------------------
+    # Hébergement du modèle fine-tuné (Hugging Face Hub)
+    # ------------------------------------------------------------------
+    # Le dossier OUTPUT_DIR n'est pas versionné (trop volumineux pour Git).
+    # Pour qu'un déploiement distant (Streamlit Cloud, etc.) puisse charger
+    # le modèle fine-tuné, celui-ci est aussi publié sur le Hub HF ; app.py
+    # l'utilise en secours si OUTPUT_DIR est absent localement.
+    FINETUNED_HUB_REPO_ID: str = "Josephhene212/bart-cnn-summarizer-demo"
+
 
 config = Config()
